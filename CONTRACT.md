@@ -296,7 +296,7 @@ node tests/shot.mjs --q "scene=embers&quality=mid" --frames 120 --do "burn:0.5,0
   `__cloth.advance(n)`. That's deterministic. `window.__cloth` also exposes `world`, `api`, `modules`
   and `input(type, x, y, id)`.
 - Query params: `scene`, `material`, `tool`, `wind` (0–2), `rain` (0/1), `quality`
-  (low/mid/high/ultra), `stats`, `seed`, `nogov`, `manual`.
+  (low/mid/high/ultra), `stats` (the receipt: its button and the S key exist only with it; `stats=0` gives the button with the receipt closed), `seed`, `nogov`, `manual`.
 - Look at your screenshots: open the PNG with the Read tool. A screenshot you didn't look at isn't a test.
 - Up to eight agents share four CPU cores. Use the `shot` device (390×700 @1×) for looking, run one
   browser at a time, and keep runs short.

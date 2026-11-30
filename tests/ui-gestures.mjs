@@ -77,7 +77,7 @@ const RETURNING = () => { try { localStorage.setItem('cloth-sim:ui:v1', JSON.str
 
 // ---------------------------------------------------------------- burn, pin, dye, keyboard, HUD taps
 {
-  const { page, ctx, errors } = await openUI(browser, url, { device: 'ui-p', query: 'scene=embers&quality=low', init: RETURNING });
+  const { page, ctx, errors } = await openUI(browser, url, { device: 'ui-p', query: 'scene=embers&quality=low&stats=0', init: RETURNING });
   await advance(page, 30);
   const r = await clothRect(page);
 
