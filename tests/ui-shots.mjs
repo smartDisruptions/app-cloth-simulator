@@ -66,7 +66,7 @@ await shot('dye', async () => {
 
 // The receipt, after a burn so every system has work.
 await shot('stats', async () => {
-  const o = await openUI(browser, url, { device: 'ui-p', query: 'scene=embers&quality=low', init: RETURNING });
+  const o = await openUI(browser, url, { device: 'ui-p', query: 'scene=embers&quality=low&stats=0', init: RETURNING });
   await advance(o.page, 20);
   await tapEl(o.page, '.tg[data-t="stats"]', 2);
   const r = await clothRect(o.page);

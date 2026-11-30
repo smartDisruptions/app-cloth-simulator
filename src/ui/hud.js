@@ -16,6 +16,9 @@ import { prefs, load as loadPrefs, save as savePrefs, teach, taughtCount } from 
 import { bus } from './bus.js';
 import * as fx from './fx.js';
 import * as receipt from './receipt.js';
+
+/** The receipt is a builder's tool: its button and the S key only exist with ?stats in the address (CONTRACT, query params). */
+const RECEIPT_ON = (() => { try { return new URLSearchParams(location.search).has('stats'); } catch (e) { return false; } })();
 import * as tilt from './tilt.js';
 import { feel } from './input.js';
 
@@ -95,7 +98,7 @@ export function init(world) {
         `<button type="button" class="ib tg" data-t="slowmo" aria-pressed="false" aria-label="Slow motion" aria-keyshortcuts="Space" title="Slow motion (Space)">${ICON.slowmo}</button>` +
         `<button type="button" class="ib tg" data-t="tilt" aria-pressed="false" aria-label="Tilt: gravity follows the phone" title="Tilt">${ICON.tilt}</button>` +
         `<button type="button" class="ib tg tg-sound" data-t="sound" aria-pressed="true" aria-label="Sound" title="Sound">${ICON.soundOn}${ICON.soundOff}</button>` +
-        `<button type="button" class="ib tg" data-t="stats" aria-pressed="false" aria-label="Receipt: frame times and where they go" aria-keyshortcuts="S" title="Receipt (S)">${ICON.stats}</button>` +
+        (RECEIPT_ON ? `<button type="button" class="ib tg" data-t="stats" aria-pressed="false" aria-label="Receipt: frame times and where they go" aria-keyshortcuts="S" title="Receipt (S)">${ICON.stats}</button>` : '') +
         (fsAble() ? `<button type="button" class="ib tg tg-fs" data-t="fs" aria-pressed="false" aria-label="Full screen" aria-keyshortcuts="F" title="Full screen (F)">${ICON.fsIn}${ICON.fsOut}</button>` : '') +
       `</div>` +
     `</header>` +
@@ -240,7 +243,7 @@ export function sync(world) {
   flag('tilt', T.tilt, true, '', '');
   if ((T.stats ? 1 : 0) !== last.stats) {
     last.stats = T.stats ? 1 : 0;
-    toggleBtn.stats.setAttribute('aria-pressed', T.stats ? 'true' : 'false');
+    if (toggleBtn.stats) toggleBtn.stats.setAttribute('aria-pressed', T.stats ? 'true' : 'false');
     receipt.show(!!T.stats);
     root.classList.toggle('stats', !!T.stats);
     if (T.stats) { receipt.paint(world); receipt.draw(); F[RC_T] = 0; }
@@ -376,7 +379,7 @@ function cycleTier() {
     if (i >= ORDER.length - 1) W.api.setQuality('auto'); else W.api.setQuality(ORDER[i + 1]);
   }
   receipt.paint(W);
-  note(W.q.auto ? `Quality: ${W.q.name}, and the governor may lower it to hold 60 fps` : `Quality: ${W.q.name}, fixed`, 2.2);
+  note(W.q.auto ? `Picture quality: ${W.q.name}. It drops on its own if your device starts to lag.` : `Picture quality: ${W.q.name}. It stays there.`, 2.2);
 }
 
 // ---------------------------------------------------------------- full screen (Android, desktop, iPad; not iPhone)
@@ -502,7 +505,7 @@ function onKey(e) {
   const api = W.api;
   if (k >= '1' && k <= '5') { const t = TOOLS[k - 1]; if (t) pickTool(t); }
   else if (k === 'r' || k === 'R') onReset();
-  else if (k === 's' || k === 'S') { interacted(); api.setToggle('stats', !W.toggles.stats); }
+  else if ((k === 's' || k === 'S') && RECEIPT_ON) { interacted(); api.setToggle('stats', !W.toggles.stats); }
   else if (k === 'w' || k === 'W') onToggle('wind');
   else if ((k === 'f' || k === 'F') && fsAble()) toggleFs();
   else if (k === ' ' || k === 'Spacebar') { if (onControl) return; interacted(); api.setToggle('slowmo', !W.toggles.slowmo); }
@@ -536,7 +539,7 @@ export function fatal(msg) {
   d.className = 'fatal';
   d.setAttribute('role', 'alert');
   d.innerHTML = `<div class="fatal-card"><span class="fatal-k" aria-hidden="true">布</span><h1>I couldn’t start the cloth here.</h1>` +
-    `<p class="fatal-msg"></p><p class="fatal-tip">${webgl ? 'It draws with WebGL. A current Chrome, Safari or Firefox has it switched on.' : 'Something broke while it was starting. The line above is what it said.'}</p>` +
+    `<p class="fatal-msg"></p><p class="fatal-tip">${webgl ? 'Your browser has 3D graphics turned off. Open this page in an up-to-date Chrome, Safari or Firefox and it should work.' : 'Something broke while it was starting. The line above is what it said.'}</p>` +
     `<button type="button">Try again</button></div>`;
   d.querySelector('.fatal-msg').textContent = String(msg);
   d.querySelector('button').addEventListener('click', () => location.reload());
